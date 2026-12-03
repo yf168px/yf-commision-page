@@ -121,8 +121,12 @@
 			padding: 10px 12px;
 			margin: 0;
 		}
+		li::marker {
+			color: var(--pink);
+		}
 		.mark-div {
 			padding-left: 10px;
+			margin-top: 10px;
 		}
 		.mark {
       		display: inline-block;
@@ -133,6 +137,24 @@
 			margin-right: 5px;
 			padding: 3px 5px;
 			font-size: 0.8em;
+			cursor: pointer;
+			transition: all 0.15s ease-in-out;
+		}
+		.mark:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 3px 6px rgba(0,0,0,0.12);
+		}
+		.mark:hover {
+			transform: translateY(0);
+		}
+		.active-filter {
+			border: 2px solid var(--pink);
+		}
+		.info {
+			display: none;
+		}
+		.show {
+			display: block;
 		}
 		.info ul {
 			padding-left: 20px;
@@ -196,52 +218,54 @@
 		.sample-img {
 			display: block;
 			text-align: center;
+			position: relative;
 			/* margin-left: auto;
 			margin-right: auto;
 			margin-top: auto;
 			width: 50%; */
 		}
-		.sample-img ul {
-			display: flex;
-			gap: 2vw;
-			overflow-x: scroll;
-  			scroll-snap-type: x mandatory;
-			anchor-name: --img-carousel;
+		.sampleSlide {
+			display: none;
 		}
-		.sample-img ul::scroll-button(*) {
-			border: 0;
-			background: none;
-			color: var(--pink);
-			opacity: 0.6;
+		.prev, .next {
 			cursor: pointer;
 			position: absolute;
-			position-anchor: --img-carousel;
+			top: 50%;
+			width: auto;
+			padding: 16px;
+			margin-top: -22px;
+			color: var(--pink);
+			font-weight: bold;
+			font-size: 18px;
+			transition: 0.6s ease;
+			/* border-radius: 0 3px 3px 0; */
+			user-select: none;
 		}
-		.sample-img ul::scroll-button(*):hover,
-		.sample-img ul::scroll-button(*):focus {
-			opacity: 1;
+		.prev {
+			left: 0;
+			/* border-radius: 3px 0 0 3px; */
 		}
-		.sample-img ul::scroll-button(*):disabled {
-			opacity: 0.3;
-			cursor: unset;
+		.next {
+			right: 0;
+			/* border-radius: 3px 0 0 3px; */
 		}
-		.sample-img ul::scroll-button(left) {
-			content: "◄" / "Previous";
-			right: calc(anchor(left) - 70px);
-  			bottom: calc(anchor(top) + 13px);
+		.prev:hover, .next:hover {
+			color: rgba(0,0,0,0.8);
 		}
-		.sample-img ul::scroll-button(right) {
-			content: "►" / "Next";
-			left: calc(anchor(right) - 70px);
-  			bottom: calc(anchor(top) + 13px);
+		.dot {
+			cursor: pointer;
+			height: 15px;
+			width: 15px;
+			margin: 0 2px;
+			display: inline-block;
+			color: #d7c3c3;
+			transition: color 0.6s ease;
 		}
-		.sample-img li {
-			list-style-type: none;
-			border: 2px solid #e07777;
-			flex: 0 0 100%;
-			scroll-snap-align: center;
+		.active, .dot:hover {
+			color: var(--pink);
 		}
 		img {
+			vertical-align: middle;
 			max-width: 100%; 
 			height: auto; 
 			border: 3px solid black;
@@ -278,6 +302,10 @@
 		}
 		.feedback p {
 			padding-top: 0;
+		}
+		::selection {
+			background: var(--pink);
+			color: var(--bg);
 		}
 		@media (max-width: 768px) {
 			aside {
@@ -363,21 +391,21 @@
 				<li>
 					<a href="#options" onclick="closeSidebar()">Options</a>
 					<ul>
-						<li><a href="#opt1" onclick="closeSidebar()">opt1</a></li>
-						<li><a href="#opt2" onclick="closeSidebar()">opt2</a></li>
+						<li><a href="#opt1" onclick="closeSidebar()">option 1</a></li>
+						<li><a href="#opt2" onclick="closeSidebar()">option 2</a></li>
 					</ul>
 				</li>
 			</ul>
 		</aside>	
 
-		<div class="main-page">
-			<div class="info" id="cm-desc">
+		<div class="main-page" id="main-page">
+			<div id="cm-desc">
 				<p>test text test text test text test text test text test text test text test text test text test text test text test text test text test text test text test text test text test text test text test text test text
 				<br>another line another line another line another line another line another line</p>
 			</div>
 
 			<h2 id="notice">Notice</h2>
-			<div class="info" id="notice">
+			<div>
 				<p>notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice</p>
 				<ul>
 					<li>bullet 1</li>
@@ -388,15 +416,15 @@
 
 			<h2 id="options">Options</h2>
 
-			<h3 id="opt1">Option 1</h3>
-			<div class="info">
-				<div class="opt-info" id="opt1">
+			<div class="info surprise clothes">
+				<h3 id="opt1">Option 1</h3>
+				<div class="opt-info">
 					<div class="sample-img">
 						<img src="https://img.icons8.com/?size=100&id=6O6a10tBc9qW&format=png&color=000000" alt="example image">
 					</div>
 					<!-- <p>1200</p> -->
 					<div class="mark-div">
-						<span class="mark">&#35;surprise</span><span class="mark">&#35;colthes</span>
+						<span class="mark" tag="surprise" onclick="filterSelection('surprise')">&#35;surprise</span><span class="mark" tag="clothes" onclick="filterSelection('clothes')">&#35;colthes</span>
 					</div>
 					<p>description description description description description description description description description description description description description</p>
 					<div class="code-div">
@@ -412,16 +440,30 @@
 				</div>
 			</div>
 
-			<h3 id="opt2">Option 2</h3>
-			<div class="info">
-				<div class="opt-info" id="opt2">
+			<div class="info normal">
+				<h3 id="opt2">Option 2</h3>
+				<div class="opt-info">
 					<div class="sample-img">
-						<ul>
-							<li><img src="https://img.icons8.com/?size=100&id=6O6a10tBc9qW&format=png&color=000000" alt="example image"></li>
-							<li><img src="https://img.icons8.com/?size=100&id=6O6a10tBc9qW&format=png&color=000000" alt="example image"></li>
-							<li><img src="https://img.icons8.com/?size=100&id=6O6a10tBc9qW&format=png&color=000000" alt="example image"></li>
-							<li><img src="https://img.icons8.com/?size=100&id=6O6a10tBc9qW&format=png&color=000000" alt="example image"></li>
-						</ul>						
+						<div class="sampleSlide">
+							<img src="https://img.icons8.com/?size=100&id=6O6a10tBc9qW&format=png&color=000000" alt="example image">
+						</div>
+						<div class="sampleSlide">
+							<img src="https://img.icons8.com/?size=100&id=LYqNHVDJXmJi&format=png&color=000000" alt="example image">
+						</div>
+						<div class="sampleSlide">
+							<img src="https://img.icons8.com/?size=100&id=kP5VLEsdwqY8&format=png&color=000000" alt="example image">
+						</div>
+						<div class="sampleSlide">
+							<img src="https://img.icons8.com/?size=100&id=KMpipIShq0GD&format=png&color=000000" alt="example image">
+						</div>
+						<a class="prev" onclick="plusSlides(-1)">&#10094;</a>
+						<a class="next" onclick="plusSlides(1)">&#10095;</a>
+					</div>
+					<div style="text-align:center">
+						<span class="dot" onclick="currentSlide(1)">&#10047;</span> 
+						<span class="dot" onclick="currentSlide(2)">&#10047;</span> 
+						<span class="dot" onclick="currentSlide(3)">&#10047;</span> 
+						<span class="dot" onclick="currentSlide(4)">&#10047;</span> 
 					</div>
 					<div>
 						<p>description description description description description description description description description description description description description</p>
@@ -429,6 +471,7 @@
 							additional quote content i dont know what to write in this section.
 						</div>
 					</div>
+				</div>
 				</div>
 			</div>
 		</div>
@@ -453,7 +496,7 @@
 
 		function openSidebar() {
 			const isActive = hamburger.classList.toggle("active");
-			if(isActive) {
+			if (isActive) {
 				hamburger.classList.add("active");
 				sidebar.classList.add("active");
 				document.body.classList.add("sidebar-open");
@@ -479,7 +522,68 @@
 			const btn = document.getElementById(btnId);
 
 			navigator.clipboard.writeText(copyText);
-			btn.textContent = "Copied";
+			btn.textContent = "Copied!";
+		}
+
+		var currentTag = "";
+
+		function filterSelection(tag) {
+			if (currentTag.toLowerCase().trim() === tag.toLowerCase().trim()) {
+				currentTag = "";
+			} else {
+				currentTag = tag;
+			}
+
+			var infoClass = document.getElementsByClassName("info");
+			for (let i = 0; i < infoClass.length; i++) {
+				infoClass[i].classList.remove("show");
+
+				if (infoClass[i].className.indexOf(currentTag) > -1) {
+					infoClass[i].classList.add("show");
+				}
+			}
+
+			document.querySelectorAll(".mark").forEach(function(element) {
+				var markTag = element.getAttribute('tag').toLowerCase().trim();
+				if (currentTag && markTag === currentTag) {
+					element.classList.add('active-filter');
+				} else {
+					element.classList.remove('active-filter');
+				}
+			});
+		}
+
+		filterSelection("");
+
+		let slideIndex = 1;
+		showSlides(slideIndex);
+
+		function plusSlides(n) {
+			showSlides(slideIndex += n);
+		}
+
+		function currentSlide(n) {
+			showSlides(slideIndex = n);
+		}
+
+		function showSlides(n) {
+			let i;
+			let slides = document.getElementsByClassName("sampleSlide");
+			let dots = document.getElementsByClassName("dot");
+			if (n > slides.length) {
+				slideIndex = 1;
+			}    
+			if (n < 1) {
+				slideIndex = slides.length;
+			}
+			for (i = 0; i < slides.length; i++) {
+				slides[i].style.display = "none";  
+			}
+			for (i = 0; i < dots.length; i++) {
+				dots[i].classList.remove("active");
+			}
+			slides[slideIndex-1].style.display = "block";  
+			dots[slideIndex-1].classList.add("active");
 		}
 	</script>
 </body>
