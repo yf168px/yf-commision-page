@@ -80,10 +80,13 @@
 			color: var(--light-text);
 			transition: 0.5s;
 		}
-		aside a:hover {
+		.toc-link:hover {
 			color: black;
 			background-color: #efd9d9;
 			transition: 0.5s;
+		}
+		.toc-link.active {
+			color: var(--pink);
 		}
 		.closebtn {
 			display: none;
@@ -387,16 +390,16 @@
 		<aside class="sidebar" id="sidebar">
 			<button class="closebtn" onclick="closeSidebar()" aria-label="Close sidebar">&times;</button>
 			<ul>
-				<li><a href="#notice" onclick="closeSidebar()">Notice</a></li>
+				<li><a class="toc-link" href="#notice" onclick="closeSidebar()">Notice</a></li>
 				<li>
-					<a href="#options" onclick="closeSidebar()">Options</a>
+					<a class="toc-link" href="#options" onclick="closeSidebar()">Options</a>
 					<ul>
-						<li><a href="#opt1" onclick="closeSidebar()">option 1</a></li>
-						<li><a href="#opt2" onclick="closeSidebar()">option 2</a></li>
+						<li><a class="toc-link" href="#opt1" onclick="closeSidebar()">option 1</a></li>
+						<li><a class="toc-link" href="#opt2" onclick="closeSidebar()">option 2</a></li>
 					</ul>
 				</li>
 			</ul>
-		</aside>	
+		</aside>		
 
 		<div class="main-page" id="main-page">
 			<div id="cm-desc">
@@ -585,6 +588,21 @@
 			slides[slideIndex-1].style.display = "block";  
 			dots[slideIndex-1].classList.add("active");
 		}
+		// Active TOC highlight on scroll
+		const tocLinks = Array.from(document.querySelectorAll(".toc-link"));
+		const sections = tocLinks
+		.map((a) => document.querySelector(a.getAttribute("href")))
+		.filter(Boolean);
+
+		window.addEventListener("scroll", () => {
+		let activeId = sections[0]?.id || "";
+		for (const sec of sections) {
+		  if (sec.getBoundingClientRect().top <= 140) activeId = sec.id;
+		}
+		tocLinks.forEach((a) => {
+		  a.classList.toggle("active", a.getAttribute("href") === `#${activeId}`);
+		});
+		}, { passive: true });
 	</script>
 </body>
 </html>
